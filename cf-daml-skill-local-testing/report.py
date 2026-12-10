@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Re-audit all transcripts with the current audit.py and print a clean 3-harness A/B summary."""
+"""Re-audit all transcripts with the current audit.py and print a clean 4-model A/B summary."""
 
 from __future__ import annotations
 
@@ -9,6 +9,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audit import audit_transcript
+
+
+def _agent_label(harness: str, model: str) -> str:
+    if harness == "claude":
+        return "claude-opus" if "opus" in model.lower() else "claude-sonnet"
+    return harness
 
 
 def collect(suite_dir: Path) -> list[dict]:
@@ -36,13 +42,18 @@ def collect(suite_dir: Path) -> list[dict]:
 
 def main() -> int:
     root = Path(__file__).resolve().parent / "results"
-    suites = sys.argv[1:] if len(sys.argv) > 1 else ["pilot-baseline", "pilot-treatment-v2", "pilot-agy"]
+    suites = (
+        sys.argv[1:]
+        if len(sys.argv) > 1
+        else ["pilot-baseline", "pilot-treatment-v2", "pilot-agy", "pilot-opus55"]
+    )
 
     by_key: dict[tuple[str, str, str], dict] = {}
     for s in suites:
         for r in collect(root / s):
             m = r["meta"]
-            by_key[(m["task_id"], m["harness"], m["arm"])] = r
+            label = _agent_label(m["harness"], r["audit"].get("model", ""))
+            by_key[(m["task_id"], label, m["arm"])] = r
 
     header = [
         "task", "harness", "arm", "skill_digest", "passed", "reason", "leaked",
@@ -52,9 +63,9 @@ def main() -> int:
     ]
     print("\t".join(header))
     for task in ("t1_multi_participant_iou", "t2_localnet_wallet_transfer", "t3_tight_sandbox_container"):
-        for harness in ("claude", "codex", "agy"):
+        for label in ("claude-sonnet", "claude-opus", "codex", "agy"):
             for arm in ("baseline", "treatment"):
-                r = by_key.get((task, harness, arm))
+                r = by_key.get((task, label, arm))
                 if not r:
                     continue
                 m = r["meta"]
@@ -63,11 +74,11 @@ def main() -> int:
                 cost = f"{a['cost_usd']:.3f}" if a["cost_usd"] is not None else "-"
                 total_in = (
                     a["input_tokens"]
-                    if harness == "codex"
+                    if m["harness"] == "codex"
                     else a["input_tokens"] + a["cached_input_tokens"]
                 )
                 vals = [
-                    task, harness, arm, m.get("skill_digest", "-"),
+                    task, label, arm, m.get("skill_digest", "-"),
                     str(g["passed"]), g["reason"], str(a["contaminated"]),
                     str(a["skill_loaded"]), str(a["local_testing_read"]),
                     f"{a['agent_duration_s']:.1f}", f"{g['verify_duration_s']:.1f}",

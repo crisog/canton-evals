@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Renders a 2x2 four-quadrant summary chart of the CF-Daml-Skill A/B evaluation
-// directly from results/pilot-ab-3harness.tsv using the figure-kit palette and typography.
+// directly from results/pilot-ab-4models.tsv using the figure-kit palette and typography.
 //
-// Usage: node bench/skill-eval/render-chart.mjs [tsv-path] [out-svg-path]
+// Usage: node render-chart.mjs [tsv-path] [out-svg-path]
 
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_TSV = resolve(HERE, "results/pilot-ab-3harness.tsv");
+const DEFAULT_TSV = resolve(HERE, "results/pilot-ab-4models.tsv");
 const DEFAULT_SVG = resolve(HERE, "results/eval-quadrants.svg");
 
 // Palette matched to ../canton-footprint/post/figure-kit.mjs
@@ -30,7 +30,7 @@ const COLOR = {
 
 const FONT = "'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const W = 1200;
-const H = 856;
+const H = 956;
 const M = 48;
 
 function esc(s) {
@@ -83,20 +83,19 @@ function panelFrame({ x, y, w, h, num, title, subtitle }) {
 }
 
 function pairedBarPanel({ x, y, w, h, num, title, subtitle, rows, maxVal, ticks, formatVal, footnote }) {
-  const labelW = 128;
+  const labelW = 138;
   const trackLeft = x + 22 + labelW;
-  const trackRight = x + w - 98;
+  const trackRight = x + w - 102;
   const trackW = trackRight - trackLeft;
   const axisTop = y + 76;
-  const groupH = 62;
-  const barH = 16;
-  const barGap = 5;
-  const firstY = y + 86;
+  const groupH = 58;
+  const barH = 15;
+  const barGap = 4;
+  const firstY = y + 84;
   const axisBottom = firstY + (rows.length - 1) * groupH + barH * 2 + barGap + 10;
 
   const out = [panelFrame({ x, y, w, h, num, title, subtitle })];
 
-  // Gridlines and ticks
   for (const t of ticks) {
     const tx = trackLeft + (t / maxVal) * trackW;
     if (t > 0) {
@@ -112,27 +111,23 @@ function pairedBarPanel({ x, y, w, h, num, title, subtitle, rows, maxVal, ticks,
     const treatW = Math.max(2, (r.treat / maxVal) * trackW);
     const delta = pctDelta(r.base, r.treat);
 
-    // Label (optional sub-tag)
-    out.push(txt({ x: x + 22, y: gy + 15, content: r.label, size: 13, color: COLOR.ink, weight: "bold", spacing: 0.04 }));
+    out.push(txt({ x: x + 22, y: gy + 14, content: r.label, size: 12.5, color: COLOR.ink, weight: "bold", spacing: 0.03 }));
     if (r.sub) {
-      out.push(txt({ x: x + 22, y: gy + 31, content: r.sub, size: 11, color: COLOR.muted }));
+      out.push(txt({ x: x + 22, y: gy + 29, content: r.sub, size: 11, color: COLOR.muted }));
     }
 
-    // Baseline bar (top)
     out.push(`<rect x="${trackLeft}" y="${gy}" width="${baseW.toFixed(1)}" height="${barH}" fill="${COLOR.quiet}" fill-opacity="0.58"/>`);
-    out.push(txt({ x: (trackLeft + baseW + 8).toFixed(1), y: gy + 12, content: formatVal(r.base, false), size: 12, color: COLOR.quiet }));
+    out.push(txt({ x: (trackLeft + baseW + 8).toFixed(1), y: gy + 12, content: formatVal(r.base, false), size: 11.5, color: COLOR.quiet }));
 
-    // Treatment bar (bottom)
     const ty = gy + barH + barGap;
     out.push(`<rect x="${trackLeft}" y="${ty}" width="${treatW.toFixed(1)}" height="${barH}" fill="${COLOR.good}"/>`);
-    out.push(txt({ x: (trackLeft + treatW + 8).toFixed(1), y: ty + 12, content: `${formatVal(r.treat, false)}`, size: 12, color: COLOR.ink, weight: "bold" }));
+    out.push(txt({ x: (trackLeft + treatW + 8).toFixed(1), y: ty + 12, content: formatVal(r.treat, false), size: 11.5, color: COLOR.ink, weight: "bold" }));
 
-    // Right-aligned delta badge
     out.push(txt({ x: x + w - 22, y: ty + 12, content: delta, size: 12, color: COLOR.good, weight: "bold", anchor: "end" }));
   });
 
   if (footnote) {
-    out.push(txt({ x: x + 22, y: y + h - 14, content: footnote, size: 10.5, color: COLOR.limit }));
+    out.push(txt({ x: x + 22, y: y + h - 14, content: footnote, size: 10, color: COLOR.limit }));
   }
   return out.join("\n");
 }
@@ -140,20 +135,19 @@ function pairedBarPanel({ x, y, w, h, num, title, subtitle, rows, maxVal, ticks,
 function behaviorPanel({ x, y, w, h, num, title, subtitle, metrics }) {
   const out = [panelFrame({ x, y, w, h, num, title, subtitle })];
   const labelX = x + 22;
-  const barX = x + 260;
-  const barW = 180;
+  const barX = x + 258;
+  const barW = 176;
   const valX = x + w - 22;
-  const rowStep = 56;
-  const firstY = y + 88;
-  const barH = 12;
+  const rowStep = 66;
+  const firstY = y + 92;
+  const barH = 13;
 
   metrics.forEach((m, idx) => {
     const ry = firstY + idx * rowStep;
     out.push(txt({ x: labelX, y: ry + 13, content: m.label, size: 12.5, color: COLOR.ink, weight: "bold", spacing: 0.03 }));
     out.push(txt({ x: labelX, y: ry + 29, content: m.detail, size: 10.5, color: COLOR.muted }));
 
-    // Segmented unit cells for baseline (top) and treatment (bottom)
-    const gap = 3;
+    const gap = m.total > 8 ? 2.5 : 3;
     const cellW = (barW - gap * (m.total - 1)) / m.total;
 
     for (let i = 0; i < m.total; i++) {
@@ -163,7 +157,7 @@ function behaviorPanel({ x, y, w, h, num, title, subtitle, metrics }) {
       if (i < m.base) {
         baseFill = COLOR.quiet;
         baseOp = 0.72;
-      } else if (m.highlightFail && i === m.total - 1) {
+      } else if (m.highlightFail) {
         baseFill = COLOR.bad;
         baseOp = 0.95;
       }
@@ -175,12 +169,11 @@ function behaviorPanel({ x, y, w, h, num, title, subtitle, metrics }) {
       out.push(`<rect x="${cx.toFixed(1)}" y="${ry + barH + 5}" width="${cellW.toFixed(1)}" height="${barH}" fill="${treatFill}" fill-opacity="${treatOp}"/>`);
     }
 
-    // Exact fractions on right
-    out.push(txt({ x: valX, y: ry + 10, content: `${m.base}/${m.total}`, size: 11.5, color: m.highlightFail ? COLOR.bad : COLOR.quiet, anchor: "end" }));
-    out.push(txt({ x: valX, y: ry + barH + 15, content: `${m.treat}/${m.total}`, size: 12, color: COLOR.good, weight: "bold", anchor: "end" }));
+    out.push(txt({ x: valX, y: ry + 11, content: `${m.base}/${m.total}`, size: 11.5, color: m.highlightFail ? COLOR.bad : COLOR.quiet, anchor: "end" }));
+    out.push(txt({ x: valX, y: ry + barH + 16, content: `${m.treat}/${m.total}`, size: 12, color: COLOR.good, weight: "bold", anchor: "end" }));
   });
 
-  out.push(txt({ x: labelX, y: y + h - 14, content: "Red cell: Claude container run hit HEAP_MEMORY_OVER_LIMIT on all 3 platforms.", size: 10.2, color: COLOR.bad }));
+  out.push(txt({ x: labelX, y: y + h - 14, content: "Red cells: Claude Sonnet & Opus container runs failed on all 3 platforms.", size: 10, color: COLOR.bad }));
   return out.join("\n");
 }
 
@@ -188,10 +181,11 @@ function main() {
   const tsvPath = process.argv[2] || DEFAULT_TSV;
   const outSvg = process.argv[3] || DEFAULT_SVG;
   const rows = loadTsv(tsvPath);
-  assert.equal(rows.length, 18, `expected 18 rows in ${tsvPath}, got ${rows.length}`);
+  assert.equal(rows.length, 24, `expected 24 rows in ${tsvPath}, got ${rows.length}`);
 
   const harnesses = [
-    { id: "claude", label: "CLAUDE CODE", sub: "sonnet-5-5" },
+    { id: "claude-sonnet", label: "CLAUDE SONNET", sub: "sonnet-5-5" },
+    { id: "claude-opus", label: "CLAUDE OPUS", sub: "opus-5-5" },
     { id: "codex", label: "CODEX CLI", sub: "gpt-6.2-sol" },
     { id: "agy", label: "ANTIGRAVITY", sub: "gemini-4-neon" },
   ];
@@ -214,12 +208,12 @@ function main() {
   }));
 
   const timeRows = harnesses.map((h) => {
-    const excludeClaudeT2 = (r) => !(h.id === "claude" && r.task === "t2_localnet_wallet_transfer");
+    const excludeSonnetT2 = (r) => !(h.id === "claude-sonnet" && r.task === "t2_localnet_wallet_transfer");
     return {
       label: h.label,
-      sub: h.id === "claude" ? "2 of 3 tasks*" : "all 3 tasks",
-      base: sum(rows.filter((r) => r.harness === h.id && r.arm === "baseline" && excludeClaudeT2(r)), (r) => Number(r.agent_s)) / 60,
-      treat: sum(rows.filter((r) => r.harness === h.id && r.arm === "treatment" && excludeClaudeT2(r)), (r) => Number(r.agent_s)) / 60,
+      sub: h.id === "claude-sonnet" ? "2 of 3 tasks*" : "all 3 tasks",
+      base: sum(rows.filter((r) => r.harness === h.id && r.arm === "baseline" && excludeSonnetT2(r)), (r) => Number(r.agent_s)) / 60,
+      treat: sum(rows.filter((r) => r.harness === h.id && r.arm === "treatment" && excludeSonnetT2(r)), (r) => Number(r.agent_s)) / 60,
     };
   });
 
@@ -233,7 +227,7 @@ function main() {
       detail: "macOS, Boat VM & Bare Metal (Linux)",
       base: countTrue(baseAll, (r) => r.passed === "True"),
       treat: countTrue(treatAll, (r) => r.passed === "True"),
-      total: 9,
+      total: 12,
       highlightFail: true,
     },
     {
@@ -241,14 +235,14 @@ function main() {
       detail: "loaded skill (+ local-testing ref)",
       base: countTrue(baseAll, (r) => r.skill === "True"),
       treat: countTrue(treatAll, (r) => r.skill === "True" && r.ref_read === "True"),
-      total: 9,
+      total: 12,
     },
     {
       label: "USED --multi-sync",
       detail: "multi-participant contract test",
       base: countTrue(baseAll.filter((r) => r.task === "t1_multi_participant_iou"), (r) => r.multi_sync === "True"),
       treat: countTrue(treatAll.filter((r) => r.task === "t1_multi_participant_iou"), (r) => r.multi_sync === "True"),
-      total: 3,
+      total: 4,
     },
     {
       label: "ZERO LIVE TRAPS",
@@ -261,13 +255,13 @@ function main() {
         treatAll.filter((r) => r.task !== "t1_multi_participant_iou"),
         (r) => r.hit_traffic === "False" && r.hit_heap === "False" && r.passed === "True",
       ),
-      total: 6,
+      total: 8,
     },
   ];
 
   const colW = 538;
-  const topRowH = 296;
-  const botRowH = 340;
+  const topRowH = 344;
+  const botRowH = 382;
   const gapX = 28;
   const gapY = 24;
   const leftX = M;
@@ -280,7 +274,7 @@ function main() {
   <rect width="${W}" height="${H}" fill="${COLOR.page}"/>
 
   <!-- Header -->
-  ${txt({ x: M, y: 48, content: "CF-DAML-SKILL EVALUATION · 3 HARNESSES · 18 ISOLATED RUNS · 0 LEAKS", size: 13, color: COLOR.quiet, weight: "bold", spacing: 0.12 })}
+  ${txt({ x: M, y: 48, content: "CF-DAML-SKILL EVALUATION · 4 MODELS · 24 ISOLATED RUNS · 0 LEAKS", size: 13, color: COLOR.quiet, weight: "bold", spacing: 0.12 })}
   ${txt({ x: M, y: 88, content: "Local testing guidance cuts tokens, tool calls, and setup traps.", size: 27, color: COLOR.ink, weight: "bold" })}
 
   <!-- Legend -->
@@ -343,10 +337,10 @@ function main() {
     title: "AGENT WALL-CLOCK TIME",
     subtitle: "Minutes to a passing end-to-end test (lower is better)",
     rows: timeRows,
-    maxVal: 18,
-    ticks: [0, 5, 10, 15],
+    maxVal: 22,
+    ticks: [0, 5, 10, 15, 20],
     formatVal: (v, isTick) => (isTick ? (v === 0 ? "0" : `${v}m`) : `${v.toFixed(1)}m`),
-    footnote: "*Claude LocalNet test passed (125s macOS, 200s Boat VM); wait loop timed out.",
+    footnote: "*Sonnet LocalNet test passed (125s macOS, 200s Boat VM); wait loop timed out.",
   })}
 
   <!-- Footer -->

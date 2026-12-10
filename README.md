@@ -10,7 +10,7 @@ A/B evaluation of adding local testing guidance (`references/local-testing.md`) 
 
 ![CF-Daml-Skill 4-quadrant evaluation summary](./cf-daml-skill-local-testing/results/eval-quadrants.png)
 
-- **Scope:** 3 tasks, 3 coding agents (Claude Code `claude-sonnet-5-5`, Codex CLI `gpt-6.2-sol`, Antigravity CLI `gemini-4-neon-medium`), 18 isolated runs (`N=1` per cell), 0 host-leakage violations.
+- **Scope:** 3 tasks, 4 models across 3 coding agents (Claude Code `claude-sonnet-5-5` and `claude-opus-5-5`, Codex CLI `gpt-6.2-sol`, Antigravity CLI `gemini-4-neon-medium`), 24 isolated runs (`N=1` per cell), 0 host-leakage violations.
 - **Verification platforms:** macOS Apple Silicon (OrbStack), Boat VM (Linux, 4-vCPU / 8 GB AMD EPYC), and Bare Metal (Linux, AMD Ryzen 9 5950X, 32 threads, 94 GiB RAM).
 
 ### 2. [`canton-footprint/`](./canton-footprint/)

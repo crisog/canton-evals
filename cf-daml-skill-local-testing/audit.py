@@ -27,9 +27,14 @@ FORBIDDEN_HOST_SKILLS = {
 }
 
 
+# Claude Code spills large (>25 KB) Bash outputs under this run-specific scratch directory.
+EVAL_SPILL_RE = re.compile(r"/Users/[^/\s]+/\.claude/projects/-private-tmp-canton-eval-runs-[^/\s]+/")
+
+
 def _scan_text_for_leaks(text: str, source: str, violations: list[str]) -> None:
+    scrubbed = EVAL_SPILL_RE.sub("<eval-spill>/", text)
     for label, pattern in FORBIDDEN_PATH_PATTERNS:
-        if pattern.search(text):
+        if pattern.search(scrubbed):
             violations.append(f"{source}:{label}")
 
 
@@ -70,6 +75,11 @@ def audit_transcript(
 
     if harness == "claude":
         skill_read_ids: set[str] = set()
+        seen_msg_ids: set[str] = set()
+        msg_in_tok = 0
+        msg_cached_tok = 0
+        msg_out_tok = 0
+        saw_result = False
         for ev in events:
             ev_type = ev.get("type")
             if ev_type == "system" and ev.get("subtype") == "init":
@@ -84,6 +94,13 @@ def audit_transcript(
                 msg = ev.get("message") or {}
                 if not model and msg.get("model"):
                     model = str(msg["model"])
+                mid = str(msg.get("id") or "")
+                u = msg.get("usage")
+                if mid and isinstance(u, dict) and mid not in seen_msg_ids:
+                    seen_msg_ids.add(mid)
+                    msg_in_tok += int(u.get("input_tokens") or 0) + int(u.get("cache_creation_input_tokens") or 0)
+                    msg_cached_tok += int(u.get("cache_read_input_tokens") or 0)
+                    msg_out_tok += int(u.get("output_tokens") or 0)
                 for block in msg.get("content") or []:
                     if block.get("type") == "tool_use":
                         tool_calls += 1
@@ -113,17 +130,42 @@ def audit_transcript(
                 elif isinstance(content, str):
                     runtime_outputs.append(content)
             elif ev_type == "result":
-                turns = int(ev.get("num_turns") or 0)
+                saw_result = True
+                turns += int(ev.get("num_turns") or 0)
                 is_error = bool(ev.get("is_error"))
                 terminal_reason = str(ev.get("terminal_reason") or ev.get("subtype") or "")
                 if ev.get("total_cost_usd") is not None:
                     cost_usd = float(ev["total_cost_usd"])
-                usage = ev.get("usage") or {}
-                input_tokens = int(usage.get("input_tokens") or 0) + int(
-                    usage.get("cache_creation_input_tokens") or 0
-                )
-                cached_input_tokens = int(usage.get("cache_read_input_tokens") or 0)
-                output_tokens = int(usage.get("output_tokens") or 0)
+                model_usage = ev.get("modelUsage")
+                if isinstance(model_usage, dict) and model_usage:
+                    # modelUsage is cumulative across all result segments in a session.
+                    input_tokens = sum(
+                        int(v.get("inputTokens") or 0) + int(v.get("cacheCreationInputTokens") or 0)
+                        for v in model_usage.values()
+                        if isinstance(v, dict)
+                    )
+                    cached_input_tokens = sum(
+                        int(v.get("cacheReadInputTokens") or 0)
+                        for v in model_usage.values()
+                        if isinstance(v, dict)
+                    )
+                    output_tokens = sum(
+                        int(v.get("outputTokens") or 0)
+                        for v in model_usage.values()
+                        if isinstance(v, dict)
+                    )
+                else:
+                    usage = ev.get("usage") or {}
+                    input_tokens = int(usage.get("input_tokens") or 0) + int(
+                        usage.get("cache_creation_input_tokens") or 0
+                    )
+                    cached_input_tokens = int(usage.get("cache_read_input_tokens") or 0)
+                    output_tokens = int(usage.get("output_tokens") or 0)
+        if not saw_result:
+            turns = len(seen_msg_ids)
+            input_tokens = msg_in_tok
+            cached_input_tokens = msg_cached_tok
+            output_tokens = msg_out_tok
     elif harness == "agy":
         for ev in events:
             ev_name = ev.get("event")
