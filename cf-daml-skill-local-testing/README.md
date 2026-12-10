@@ -27,7 +27,7 @@ Pass/fail verdicts were identical across all three platforms (`8/9` baseline to 
 | Harness | Pass rate | Skill triggered | Input tokens | Tool calls | Wall-clock time |
 |---|---|---|---|---|---|
 | **Claude Code** (`claude-sonnet-5-5`) | `2/3` -> `3/3` | `1/3` -> `3/3` | `1.55M` -> `1.11M` (`-28%`) | `50` -> `36` (`-28%`) | `14.7m` -> `5.6m` (`-62%`, 2 of 3 tasks*) |
-| **Codex CLI** (ChatGPT default) | `3/3` -> `3/3` | `3/3` -> `3/3` | `6.09M` -> `2.95M` (`-52%`) | `89` -> `55` (`-38%`) | `16.0m` -> `8.8m` (`-45%`) |
+| **Codex CLI** (`gpt-6.2-sol`) | `3/3` -> `3/3` | `3/3` -> `3/3` | `6.09M` -> `2.95M` (`-52%`) | `89` -> `55` (`-38%`) | `16.0m` -> `8.8m` (`-45%`) |
 | **Antigravity CLI** (`gemini-4-neon-medium`) | `3/3` -> `3/3` | `2/3` -> `3/3` | `4.30M` -> `2.10M` (`-51%`) | `118` -> `75` (`-36%`) | `16.5m` -> `9.8m` (`-41%`) |
 
 `*` On the LocalNet task with the patch, Claude's generated test passed in `124.7 s` on macOS, `199.9 s` on Boat VM (Linux, `-27%` vs baseline `273.5 s`), and `157.2 s` on Bare Metal (Linux). During the agent session, Claude waited on its own background run with `until grep -qE '^rc=|real' run.log`, which never matched and caused the polling loop to hit the `900 s` harness cap after the test had already succeeded.

@@ -192,7 +192,7 @@ function main() {
 
   const harnesses = [
     { id: "claude", label: "CLAUDE CODE", sub: "sonnet-5-5" },
-    { id: "codex", label: "CODEX CLI", sub: "chatgpt default" },
+    { id: "codex", label: "CODEX CLI", sub: "gpt-6.2-sol" },
     { id: "agy", label: "ANTIGRAVITY", sub: "gemini-4-neon" },
   ];
 

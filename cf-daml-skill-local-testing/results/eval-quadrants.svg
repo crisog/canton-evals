@@ -35,7 +35,7 @@
 <text x="255.4" y="267" fill="#FFFFFF" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="bold" text-anchor="start">1.11M</text>
 <text x="564" y="267" fill="#40FB50" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="bold" text-anchor="end">-28%</text>
 <text x="70" y="311" fill="#FFFFFF" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="bold" text-anchor="start" letter-spacing="0.04em">CODEX CLI</text>
-<text x="70" y="327" fill="#7D8B8D" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" text-anchor="start">chatgpt default</text>
+<text x="70" y="327" fill="#7D8B8D" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" text-anchor="start">gpt-6.2-sol</text>
 <rect x="198" y="296" width="271.9" height="16" fill="#B3B3B3" fill-opacity="0.58"/>
 <text x="477.9" y="308" fill="#B3B3B3" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="normal" text-anchor="start">6.09M</text>
 <rect x="198" y="317" width="131.4" height="16" fill="#40FB50"/>
@@ -70,7 +70,7 @@
 <text x="852.3" y="267" fill="#FFFFFF" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="bold" text-anchor="start">36</text>
 <text x="1130" y="267" fill="#40FB50" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="bold" text-anchor="end">-28%</text>
 <text x="636" y="311" fill="#FFFFFF" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="bold" text-anchor="start" letter-spacing="0.04em">CODEX CLI</text>
-<text x="636" y="327" fill="#7D8B8D" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" text-anchor="start">chatgpt default</text>
+<text x="636" y="327" fill="#7D8B8D" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" text-anchor="start">gpt-6.2-sol</text>
 <rect x="764" y="296" width="198.5" height="16" fill="#B3B3B3" fill-opacity="0.58"/>
 <text x="970.5" y="308" fill="#B3B3B3" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="normal" text-anchor="start">89</text>
 <rect x="764" y="317" width="122.7" height="16" fill="#40FB50"/>
