@@ -1,0 +1,19 @@
+run_id	task_id	harness	arm	cpu	passed	reason	verify_s	peak_docker_mib	peak_host_used_mib	peak_swap_mib	kernel_ooms	containers
+t1_multi_participant_iou__agy__baseline__r1	t1_multi_participant_iou	agy	baseline	AMD EPYC	True	ok	24.33	0.0	2708.3	0.5	0	0
+t1_multi_participant_iou__agy__treatment__r1	t1_multi_participant_iou	agy	treatment	AMD EPYC	True	ok	25.97	0.0	2863.5	0.5	0	0
+t1_multi_participant_iou__claude__baseline__r1	t1_multi_participant_iou	claude	baseline	AMD EPYC	True	ok	115.7	0.0	5106.1	0.5	0	0
+t1_multi_participant_iou__claude__treatment__r1	t1_multi_participant_iou	claude	treatment	AMD EPYC	True	ok	45.88	0.0	3703.1	0.5	0	0
+t1_multi_participant_iou__codex__baseline__r1	t1_multi_participant_iou	codex	baseline	AMD EPYC	True	ok	51.44	0.0	3194.3	0.5	0	0
+t1_multi_participant_iou__codex__treatment__r1	t1_multi_participant_iou	codex	treatment	AMD EPYC	True	ok	27.29	0.0	2878.5	0.5	0	0
+t2_localnet_wallet_transfer__agy__baseline__r1	t2_localnet_wallet_transfer	agy	baseline	AMD EPYC	True	ok	201.08	6012.9	7124.2	1761.7	0	11
+t2_localnet_wallet_transfer__agy__treatment__r1	t2_localnet_wallet_transfer	agy	treatment	AMD EPYC	True	ok	186.47	4657.5	5685.8	165.0	0	3
+t2_localnet_wallet_transfer__claude__baseline__r1	t2_localnet_wallet_transfer	claude	baseline	AMD EPYC	True	ok	273.54	5152.2	6469.0	85.9	0	11
+t2_localnet_wallet_transfer__claude__treatment__r1	t2_localnet_wallet_transfer	claude	treatment	AMD EPYC	True	ok	199.91	5276.7	6448.6	97.7	0	3
+t2_localnet_wallet_transfer__codex__baseline__r1	t2_localnet_wallet_transfer	codex	baseline	AMD EPYC	True	ok	192.14	5217.3	6439.6	119.2	0	3
+t2_localnet_wallet_transfer__codex__treatment__r1	t2_localnet_wallet_transfer	codex	treatment	AMD EPYC	True	ok	189.29	5309.4	6734.8	139.4	0	3
+t3_tight_sandbox_container__agy__baseline__r1	t3_tight_sandbox_container	agy	baseline	AMD EPYC	True	ok	55.96	996.9	2146.4	1.0	0	1
+t3_tight_sandbox_container__agy__treatment__r1	t3_tight_sandbox_container	agy	treatment	AMD EPYC	True	ok	51.22	980.4	2742.6	1.0	0	2
+t3_tight_sandbox_container__claude__baseline__r1	t3_tight_sandbox_container	claude	baseline	AMD EPYC	False	zero_heap_limit_errors	87.42	1128.4	2660.2	1.0	0	1
+t3_tight_sandbox_container__claude__treatment__r1	t3_tight_sandbox_container	claude	treatment	AMD EPYC	True	ok	66.52	1023.0	2727.9	1.0	0	2
+t3_tight_sandbox_container__codex__baseline__r1	t3_tight_sandbox_container	codex	baseline	AMD EPYC	True	ok	55.56	982.4	2508.1	1.0	0	1
+t3_tight_sandbox_container__codex__treatment__r1	t3_tight_sandbox_container	codex	treatment	AMD EPYC	True	ok	48.91	971.2	2117.9	1.0	0	1

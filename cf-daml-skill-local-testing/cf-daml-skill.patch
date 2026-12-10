@@ -1,0 +1,197 @@
+diff --git a/README.md b/README.md
+index 211abe5..4130dbe 100644
+--- a/README.md
++++ b/README.md
+@@ -42,6 +42,10 @@ Scope-based JWTs and legacy Ledger API endpoints are deprecated or disabled. dpm
+ 
+ When a transaction already ran or failed on a participant, the skill suggests [`dpm trace`](https://docs.walnut.dev/quickstart) to inspect the event tree, see why a submission was rejected, and compare transactions. It is installed separately.
+ 
++- **Choosing and configuring local test networks (`dpm sandbox --multi-sync` and LocalNet)**
++
++The skill routes tests to the smallest local setup that reaches the layer under test, documents `--multi-sync` ports and `synchronizerId` requirements, warns about OpenJDK's SerialGC cliff in small containers (`-XX:+UseG1GC`), and covers LocalNet's post-ready traffic wait (`topup-trigger-polling-interval = 1s`), Wallet API endpoints, and heap overrides.
++
+ - **Code review**
+ 
+ Paste a Daml file and ask for a review. The skill works through a checklist: module header, signatories, authorization chain, `ensure` clauses, choice return types, consuming/non-consuming correctness, `Cmd` suffix usage, test coverage.
+@@ -66,7 +70,8 @@ The skill activates on questions about:
+ - Daml Script tests (`submit`, `submitMustFail`, `queryContractId`, etc.)
+ - Multi-party workflows and which pattern to use
+ - `daml.yaml` configuration and project structure
+-- `dpm` commands (build, test, studio, sandbox, codegen)
++- `dpm` commands (build, test, studio, sandbox, `--multi-sync`, codegen)
++- Local Canton testing (multi-participant sandbox, Splice LocalNet, Wallet API, container memory and readiness issues)
+ - Contract keys, interfaces, data types
+ - Canton 3.5 / 3.6 / 3.7 and SDK migration
+ - Translating Ethereum/Solidity patterns to Daml
+diff --git a/SKILL.md b/SKILL.md
+index 248c19f..0fee679 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ name: daml
+ description: >
+-  Expert guidance for writing correct Daml smart contracts on Canton Network. Use this skill whenever the user is writing, reviewing, debugging, or asking questions about Daml code including templates, choices, signatories, observers, Daml Script tests, daml.yaml config, contract keys, interfaces, data types, authorization errors, the propose-accept pattern, multi-party workflows, Token Standard V2, DvP settlement, sharded state, interface instances, or any Canton/Daml tooling (dpm build, dpm test, dpm studio). Also trigger for questions about how to translate Ethereum/Solidity patterns to Daml, why a transaction is failing authorization, how to structure a Daml project, or what the correct SDK version and daml.yaml settings are for Canton 3.4.x / 3.5.x.
++  Expert guidance for writing and validating Daml smart contracts on Canton Network. Use whenever writing, reviewing, debugging, or asking about Daml templates, choices, signatories, observers, Daml Script tests, daml.yaml, contract keys, interfaces, data types, authorization errors, propose-accept or multi-party workflows, Token Standard V2, DvP settlement, sharded state, or Canton/Daml tooling (dpm build, dpm test, dpm studio, dpm trace, dpm sandbox, --multi-sync, Splice LocalNet, LocalNet Wallet API, Canton container memory or readiness issues, and Canton 3.4 to 3.7 SDK migration). Also use when translating Ethereum/Solidity patterns to Daml or choosing a local Canton test setup.
+ ---
+ 
+ # Daml Smart Contract Expert
+@@ -12,6 +12,9 @@ Read `references/language.md` before answering any Daml language or template que
+ Read `references/patterns.md` before suggesting a multi-party workflow or settlement pattern.
+ Read `references/canton35.md` before answering anything about Canton 3.5, SDK version,
+ contract keys, dpm, or daml.yaml configuration.
++Read `references/local-testing.md` when choosing a local Canton test setup, running
++`dpm sandbox` or Splice LocalNet, calling the LocalNet Wallet API, or diagnosing
++sandbox container memory (`HEAP_MEMORY_OVER_LIMIT`) or LocalNet traffic readiness failures.
+ 
+ ## Core principles — apply every time
+ 
+@@ -127,7 +130,8 @@ dpm --version                     # Verifying the Installation
+ dpm install 3.4.11                # To install a specific SDK version, for example here, version 3.4.11
+ dpm install 3.4.11                # To install a specific SDK version, for example here, version 3.4.11
+ dpm studio                        # VS Code with script runner
+-dpm sandbox                       # local Canton participant
++dpm sandbox                       # single local Canton participant (gRPC 6865 / HTTP 6864)
++dpm sandbox --multi-sync          # 3 local Canton participants (6864/7864/8864) + 2 synchronizers
+ dpm damlc inspect-dar <file>.dar  # inspect compiled DAR
+ dpm codegen-java <dar> -o <dir>   # Java bindings
+ dpm codegen-js <dar> -o <dir>     # TypeScript bindings
+diff --git a/bin/install.js b/bin/install.js
+index f13d29b..d51a2d8 100644
+--- a/bin/install.js
++++ b/bin/install.js
+@@ -60,7 +60,7 @@ function verifySource() {
+     throw new Error(`SKILL.md not found at ${SKILL_MD}`);
+   if (!existsSync(REFS_DIR))
+     throw new Error(`references/ folder not found at ${REFS_DIR}`);
+-  for (const f of ["canton35.md", "language.md", "patterns.md"])
++  for (const f of ["canton35.md", "language.md", "local-testing.md", "patterns.md"])
+     if (!existsSync(join(REFS_DIR, f)))
+       throw new Error(`Missing references/${f}`);
+ }
+@@ -105,6 +105,7 @@ function printDesktopSuccess() {
+   console.log(`  ${C.dim("•")} SKILL.md`);
+   console.log(`  ${C.dim("•")} references/canton35.md`);
+   console.log(`  ${C.dim("•")} references/language.md`);
++  console.log(`  ${C.dim("•")} references/local-testing.md`);
+   console.log(`  ${C.dim("•")} references/patterns.md`);
+   console.log("");
+   console.log(`  ${C.green("The skill is now active in Claude Desktop.")}`);
+diff --git a/references/canton35.md b/references/canton35.md
+index cba7001..041596c 100644
+--- a/references/canton35.md
++++ b/references/canton35.md
+@@ -324,4 +324,6 @@ Remove `~/.daml/bin` from PATH if it's still there.
+ ```
+ 
+ New releases roll out DevNet first, then TestNet, then MainNet; check the Splice version a
+-network runs before choosing `sdk-version`.
+\ No newline at end of file
++network runs before choosing `sdk-version`.
++
++See `references/local-testing.md` for choosing a local test tier, `--multi-sync`, and LocalNet setup.
+\ No newline at end of file
+diff --git a/references/local-testing.md b/references/local-testing.md
+new file mode 100644
+index 0000000..28fb37e
+--- /dev/null
++++ b/references/local-testing.md
+@@ -0,0 +1,98 @@
++# Local Canton Testing (Sandbox & Splice LocalNet)
++
++Checked against Canton `3.7.x` and Splice LocalNet `0.10.x`. Confirm ports and config keys if targeting another release.
++
++## 1. Choose the smallest test tier
++
++| Requirement | Use |
++|---|---|
++| Daml contract logic, authorization, clock movement | `dpm test` (no network) |
++| Ledger API calls on one participant | `dpm sandbox` |
++| Parties on separate participants, two synchronizers, or Daml-only CIP-56 transfers | `dpm sandbox --multi-sync` |
++| Wallet API, Scan API, validator APIs, live rounds/rewards, or persistent Postgres ledger | Splice LocalNet |
++
++Default to `dpm sandbox --multi-sync` whenever the test needs multiple participants but no Splice services. Do not hand-write custom multi-participant Canton configs or boot LocalNet for pure Daml tests.
++
++## 2. Multi-participant sandbox (`dpm sandbox --multi-sync`)
++
++Starts three pre-connected participants and two synchronizers in one JVM:
++
++| Participant | gRPC | HTTP JSON API | Connected synchronizers |
++|---|---:|---:|---|
++| `sandbox` | `6865` | `6864` | `synchronizer-1`, `synchronizer-2` |
++| `pebblebox` | `7865` | `7864` | `synchronizer-1`, `synchronizer-2` |
++| `sidebox` | `8865` | `8864` | `synchronizer-2` |
++
++- **Explicit `synchronizerId` required:** Query `GET /v2/state/connected-synchronizers` first and pass a shared `synchronizerId` (for example `synchronizer-1`) on `/v2/parties`, `/v2/packages`, `/v2/dars`, and `/v2/commands/submit-and-wait`.
++- **Two-participant `dpm script` config:** Pass `--participant-config participants.json`:
++
++```json
++{
++  "default_participant": {"host": "localhost", "port": 6865},
++  "participants": {
++    "p1": {"host": "localhost", "port": 6865},
++    "p2": {"host": "localhost", "port": 7865}
++  },
++  "party_participants": {}
++}
++```
++
++- **Clock control:** Pass `--static-time` to both `dpm sandbox` and `dpm script` (single-participant sandbox only).
++
++## 3. Splice LocalNet (headless CI & Wallet API)
++
++Start only backend services (`postgres canton splice`) and only required validator profiles (`sv` + `app-user` for two validators; add `app-provider` when testing `app-user` <-> `app-provider`):
++
++```bash
++IMAGE_TAG=0.10.3 PARTY_HINT=localnet-localparty-1 \
++SV_PROFILE=on APP_USER_PROFILE=on APP_PROVIDER_PROFILE=on \
++docker compose --project-name localnet --project-directory ./localnet \
++  --env-file ./localnet/compose.env --env-file ./localnet/env/common.env \
++  -f ./localnet/compose.yaml --profile sv --profile app-user --profile app-provider \
++  up -d --wait postgres canton splice
++```
++
++### Wallet API quick reference
++
++- Direct validator base URLs (no nginx required):
++  - `app-user`: `http://127.0.0.1:2903/api/validator/v0/wallet` (`sub`: `"app-user"`)
++  - `app-provider`: `http://127.0.0.1:3903/api/validator/v0/wallet` (`sub`: `"app-provider"`)
++  - `sv`: `http://127.0.0.1:4903/api/validator/v0/wallet` (`sub`: `"sv"`)
++- Auth: HS256 JWT signed with secret `unsafe`, claim `"aud": "https://canton.network.global"`.
++- Endpoints:
++  - `GET /user-status` (`user_onboarded`, `party_id`)
++  - `GET /balance` (`effective_unlocked_qty`)
++  - `POST /tap` with `{"amount": "100.0"}`
++  - `POST /token-standard/transfers` with `{receiver_party_id, amount, description, expires_at, tracking_id}` (`expires_at` in epoch microseconds; returns `output.transfer_instruction_cid`)
++  - `POST /token-standard/transfers/<cid>/accept` with `{}`
++
++### Memory override (8 GB hosts or parallel CI)
++
++Apply a Compose override (`-f localnet-small-limits.yaml`) when running on 8 GB machines or alongside other containers:
++
++```yaml
++services:
++  postgres:
++    environment: { PGCTLTIMEOUT: "300" }
++    healthcheck: { start_period: 300s }
++  canton:
++    mem_limit: 2560mb
++    environment: { _JAVA_OPTIONS: "-XX:-UseCompressedOops -Xms512m -Xmx1280m -XX:-UseBASE64Intrinsics" }
++  splice:
++    mem_limit: 2g
++    environment: { _JAVA_OPTIONS: "-XX:-UseCompressedOops -Xms512m -Xmx1280m -XX:-UseBASE64Intrinsics" }
++```
++
++### Repeated LocalNet runs (saved ledger)
++
++Wait until validators log `Successfully bought extra traffic`, run `docker compose stop --timeout 60`, archive the Docker volumes, and restore them into empty volumes before `docker compose up` on the same Splice release to skip network bootstrap.
++
++## 4. Troubleshooting matrix
++
++| Symptom | Cause | Fix |
++|---|---|---|
++| `PARTY_ALLOCATION_CANNOT_DETERMINE_SYNCHRONIZER` or `PACKAGE_SERVICE_CANNOT_AUTOVET_WITHOUT_SYNCHRONIZER` | `--multi-sync` connects `sandbox` and `pebblebox` to two synchronizers | Pass `synchronizerId` from `GET /v2/state/connected-synchronizers` on every JSON API call |
++| `HTTP 409 HEAP_MEMORY_OVER_LIMIT` in a `< 1,792 MiB` container with `-Xmx256m` | OpenJDK switches from G1GC to SerialGC below 1,792 MiB, capping old-gen below Canton's live set | Pass `-XX:+UseG1GC` alongside `-Xmx256m` |
++| `docker logs` hides Canton warnings/errors (such as `HEAP_MEMORY_OVER_LIMIT`) | Default Canton log profile writes to `log/canton.log` inside the container | Pass `--log-profile container` to `/canton/bin/canton` so logs emit to stdout |
++| Host `curl` to `-p 6864:6864` fails against Canton in Docker | Canton sandbox binds its HTTP JSON API to `127.0.0.1` inside the container | Pass `-C canton.participants.sandbox.http-ledger-api.address=0.0.0.0` (or run `curl` via `docker exec`) |
++| `HTTP 429 Traffic balance below reserved traffic amount` right after LocalNet reports healthy | `TopupMemberTrafficTrigger` polls every 30 s and misses its first tick before wallets exist | Set `automation.topup-trigger-polling-interval = 1s` inside `_validator_backend` in `conf/splice/app.conf`, and retry HTTP 429 on initial tap/transfer |

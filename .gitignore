@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+results/pilot-*/
+results/boat-*/
+results/debian-*/
