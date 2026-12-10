@@ -1,0 +1,310 @@
+<title>What it costs an agent to validate its work on Canton</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+  /* Layout: one 680px reading column on the Canton Guide ground; figures break out to 960px. */
+  :root {
+    color-scheme: dark;
+    --page: #0E1A1C;
+    --surface: #122023;
+    --ink: #FFFFFF;
+    --ink-body: #E1E7E8;
+    --ink-secondary: #B3B3B3;
+    --stone: #414D4F;
+    --accent: #40FB50;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'DM Mono', 'SF Mono', 'Cascadia Code', ui-monospace, monospace;
+    --column: 680px;
+    --breakout: 960px;
+  }
+  body {
+    background: var(--page);
+    color: var(--ink-body);
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .page {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 48px 96px;
+  }
+  .page > *, article > * {
+    max-width: var(--column);
+    margin-inline: auto;
+  }
+  .page > article { max-width: none; display: flow-root; }
+  .status, .kicker, .byline, th, .notes h2 {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+  .status {
+    border: 1px solid var(--stone);
+    padding: 8px 12px;
+    margin-bottom: 56px;
+  }
+  .kicker { color: var(--accent); margin-block: 0 12px; }
+  h1, h2 { color: var(--ink); text-wrap: balance; line-height: 1.15; }
+  h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; margin-block: 0 16px; letter-spacing: -0.01em; }
+  h2 { font-size: 27px; font-weight: 700; margin-block: 64px 16px; }
+  .byline { margin-block: 0 40px; }
+  p { margin-block: 0 20px; }
+  a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  strong { color: var(--ink); font-weight: 700; }
+  code { font-family: var(--font-mono); font-size: 0.88em; }
+  p code, li code, td code { background: var(--surface); padding: 1px 5px; border: 1px solid var(--stone); }
+  ul { margin-block: 0 20px; padding-left: 22px; }
+  li { margin-bottom: 10px; }
+  article > figure {
+    max-width: var(--breakout);
+    margin-block: 32px 36px;
+    overflow-x: auto;
+  }
+  figure img { display: block; width: 100%; min-width: 660px; height: auto; }
+  .table-scroll { overflow-x: auto; margin-block: 0 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--stone); vertical-align: top; }
+  td.number, th.number { text-align: right; padding-right: 0; white-space: nowrap; }
+  tr.pick td { color: var(--ink); }
+  tr.pick td:first-child { box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
+  .footnote { font-size: 15px; color: var(--ink-secondary); }
+  .rule { font-size: 22px; color: var(--ink); font-weight: 500; }
+  .notes { border-top: 1px solid var(--stone); margin-top: 96px; padding-top: 24px; font-size: 16px; color: var(--ink-secondary); }
+  .notes h2 { margin-block: 0 16px; font-weight: 500; }
+  ol { margin-block: 0 20px; padding-left: 26px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--ink-secondary); font-family: var(--font-mono); font-size: 14px; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  details p { margin-block: 12px 0; }
+  details figure { margin-block: 16px 8px; overflow-x: auto; }
+  details.appendix { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--stone); }
+  details.appendix > summary { font-size: 15px; color: var(--ink); }
+  details.appendix > p, details.appendix ol { font-size: 16px; }
+  details.appendix ol { margin-top: 16px; }
+  blockquote { box-sizing: border-box; margin-block: 0 20px; padding-left: 20px; border-left: 3px solid var(--accent); color: var(--ink); }
+  blockquote p { margin: 0; }
+  article > .matrix { max-width: var(--breakout); margin-block: 8px 12px; }
+  .matrix table { min-width: 760px; font-size: 15px; }
+  .matrix th { vertical-align: bottom; }
+  .matrix th code { text-transform: none; letter-spacing: 0; }
+  .matrix td:first-child { color: var(--ink); width: 34%; }
+  .matrix td.yes { color: var(--ink); font-weight: 500; }
+  .matrix td.yes::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }
+  .matrix td.no { color: var(--ink-secondary); }
+  .matrix td small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-secondary); padding-left: 15px; }
+  .matrix tr.cost td { font-family: var(--font-mono); font-size: 14px; }
+  .matrix tr.cost td:first-child { font-family: var(--font-sans); font-size: 15px; }
+  .matrix tr.cost:first-of-type td, .matrix tr.cost-first td { border-top: 2px solid var(--stone); }
+</style>
+
+<div class="page">
+  <p class="status">Draft for review. Not published. The open items are at the end.</p>
+
+  <article>
+    <p class="kicker">Canton Guide</p>
+    <h1>What it costs an agent to validate its work on Canton</h1>
+    <p class="byline">November 25, 2026</p>
+
+    <p>An AI agent can write a Daml workflow in a few minutes. The agent must then validate that the workflow works. For that, it needs a computer that runs the workflow from end to end.</p>
+
+    <p>Most developers now use AI for this work. We expect the same of the developers who build on Canton.</p>
+
+    <p>On Canton, an end-to-end test needs a network. You can start one of two networks: the sandbox or LocalNet. This post shows which tests each network can run, what each network costs, and where the cost of LocalNet comes from. It ends with the settings that make that cost smaller today.</p>
+
+    <h2>An end-to-end test needs a network</h2>
+
+    <p>A unit test, such as <code>dpm test</code>, runs contract logic in memory and uses no nodes. An end-to-end test shows that a workflow works when its parties are on different nodes.</p>
+
+    <p>The smallest end-to-end test has two parties, Alice and Bob. Alice creates a contract that names Bob. A different <strong>participant</strong> hosts each party. A participant is the node that stores the contracts of its parties. A <strong>synchronizer</strong> orders the messages between participants and delivers them. Watch the contract arrive at Bob's participant.</p>
+
+    <figure>
+      <img src="figures/one-contract-two-nodes.svg" width="1200" height="680" alt="Three steps. Step 1: Alice creates a contract for Bob on participant 1, the node that hosts her. Step 2: participant 1 sends it through the synchronizer, which orders and delivers the message and cannot read it. Step 3: participant 2, the node that hosts Bob, stores the same contract. Verdict: one contract, two nodes.">
+    </figure>
+
+    <h2>The sandbox runs Canton. LocalNet runs Canton and Splice.</h2>
+
+    <p>The <strong>sandbox</strong> runs only Canton: participants and synchronizers in one process. By default, it starts one participant and one synchronizer. With the <code>--multi-sync</code> flag, it starts three participants and two synchronizers. It keeps its ledger in memory.</p>
+
+    <figure>
+      <img src="figures/the-sandbox.svg" width="1200" height="680" alt="The sandbox with --multi-sync is one Canton JVM. It runs three participants, named sandbox, pebblebox and sidebox, and two synchronizers. Alice is on the first participant and Bob is on the second. Readout: 1 process, 3 participants, 2 synchronizers.">
+    </figure>
+
+    <p><strong>LocalNet</strong> runs the same Canton version, 3.7.4, and adds <strong>Splice</strong>. Splice is the application layer of the Canton Network: validators, the wallet, Canton Coin and Scan. A validator is a participant with the Splice app that manages it. Scan is the app that serves the public data of the network. LocalNet keeps its ledger in Postgres.</p>
+
+    <figure>
+      <img src="figures/localnet.svg" width="1200" height="680" alt="LocalNet runs the same Canton JVM as the sandbox, with three participants named app-user, app-provider and sv, and the global synchronizer. LocalNet adds a second JVM for the Splice apps, a Postgres server with 15 databases, and eight more containers for seven web UIs and nginx. Readout: 11 containers, 2 JVMs, 1 Postgres server.">
+    </figure>
+
+    <h2>What each kind of test needs</h2>
+
+    <p>The network that a test needs depends on what the test must reach. Find the lowest row that your test needs. The first "Yes" in that row is the smallest network for the test.</p>
+
+    <div class="table-scroll matrix">
+      <table>
+        <thead>
+          <tr><th>A test of</th><th>No network<br><code>dpm test</code></th><th>Sandbox</th><th>Sandbox<br><code>--multi-sync</code></th><th>LocalNet</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Contract logic: who can create and exercise what</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Canton Coin and the token standard, the Daml only</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>A clock that the test moves</td><td class="yes">Yes</td><td class="yes">Yes <small>with a static clock</small></td><td class="no">Not tested</td><td class="no">No</td></tr>
+          <tr><td>The Ledger API, as a backend calls it</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Parties on different participants</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Two synchronizers</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes <small>with a profile</small></td></tr>
+          <tr><td>Network topology: validators and the super validator</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr><td>Rounds and rewards, as the network runs them</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr><td>The Scan API</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr><td>The wallet and validator APIs</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr><td>A ledger that stays after a restart</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr class="cost cost-first"><td>Start, from nothing</td><td>no network</td><td>31 s</td><td>38 s</td><td>329 s</td></tr>
+          <tr class="cost"><td>Memory at idle</td><td>no network</td><td>1.4 GiB</td><td>1.7 GiB</td><td>5.1 GiB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">The start and the memory are medians of six cold starts on a boat.dev machine with 4 shared vCPUs and 8 GB. We ran each "Yes" except three, which come from the release. They are LocalNet's Ledger API, LocalNet's profile for a second synchronizer, and a move of a contract between two synchronizers. Canton Coin on the sandbox needs Splice's packages and Splice's <a href="https://github.com/canton-network/splice/tree/main/token-standard/splice-token-standard-v1-test">test code</a>.</p>
+
+    <p>The first rows are cheap. A test of your own contracts needs no LocalNet: the three-participant sandbox runs it on real participants. Canton Coin is a set of Daml packages, so the sandbox also runs a transfer of Canton Coin with the token standard (<a href="https://github.com/canton-foundation/cips/blob/main/cip-0056/cip-0056.md">CIP-56</a>). On a faster boat.dev machine, five transfers between two participants passed 45 seconds after the start of the sandbox. LocalNet needed 161 seconds on that machine.</p>
+
+    <p>Most apps for the Canton Network need the last rows. An app reads Scan, calls a wallet or a validator, or depends on rewards. Canton Coin computes its rewards in rounds, and a Splice app opens each round. Only LocalNet has those parts. Thus most end-to-end tests of a real app pay the cost of the last column. The rest of this post is about that cost.</p>
+
+    <h2>LocalNet takes approximately nine times longer to start</h2>
+
+    <p>A test has two costs: the machine and the time. The figure shows the cold start of each network: a start with no process in memory.</p>
+
+    <figure>
+      <img src="figures/cold-starts.svg" width="1200" height="346" alt="Horizontal bars of the seconds from start to ready, the median of six cold starts on a boat.dev machine with 4 shared vCPUs. The sandbox with one participant: 31 seconds. The sandbox with three participants: 38 seconds. LocalNet: 329 seconds.">
+    </figure>
+
+    <p>The machine cost is small. A machine with 4 vCPUs and 8 GB costs $0.036 for each hour at <a href="https://docs.boat.dev/pricing">boat.dev</a>, so one LocalNet cold start costs approximately 0.3 cents. The machine time of all our runs cost approximately 52 cents at list prices.</p>
+
+    <p>The time is the larger cost. If an agent runs 50 tests in a day, it waits 4.6 hours for LocalNet, and 31 minutes for the three-participant sandbox.</p>
+
+    <p>To avoid that wait, a developer can keep LocalNet on during a work session. We think that this is a poor answer. The developer then pays for each full hour, with a test or without one: $0.036 at boat.dev, and $0.33 at <a href="https://e2b.dev/pricing">E2B</a>. Agents that share one LocalNet share its ledger and its wallets, so the test of one agent can change what another agent reads. A developer may thus run one LocalNet for each agent, and pay that price for each of them. With a faster start, each agent pays only for the minutes of its tests.</p>
+
+    <p>The test is the small part: one transfer of Canton Coin took approximately 2 seconds. The start time also changes with the machine: LocalNet started in 134 to 425 seconds on three boat.dev machines of one size.</p>
+
+    <p>Memory sets the number of agents that a machine can run in parallel. One LocalNet holds as much memory as three sandboxes.</p>
+
+    <p>While we ran these benchmarks, the Canton Foundation published <a href="https://docs.google.com/document/d/1drRdxQbR19ww4bmfiyUdwRo0l3PlfQdAsTtn8pekPaM/edit?tab=t.0">its DevRel survey</a> for the third quarter of 2026. It had 43 respondents, and one of its three priorities for new tools reads:</p>
+
+    <blockquote>
+      <p>A lighter LocalNet with fast reset, snapshot/revert and time control; today it takes minutes and several GB of RAM to start.</p>
+    </blockquote>
+
+    <p>We measured the same: 329 seconds for a cold start, and 5.1 GiB of memory at idle. The next sections show where the minutes and the gigabytes come from.</p>
+
+    <h2>Most of LocalNet's wait is in the Splice apps</h2>
+
+    <figure>
+      <img src="figures/localnet-start.svg" width="1200" height="554" alt="A timeline of the nine stages of a LocalNet start on a boat.dev machine with 4 shared vCPUs, with the median of six starts for each stage. Postgres starts: 11 seconds. Canton starts: 31 seconds. The Splice apps start: 44 seconds. Splice decodes its packages: 81 seconds. Splice creates the synchronizer: 27 seconds. Splice uploads the packages: 31 seconds. Splice creates the network rules: 25 seconds. The validators join: 52 seconds. Docker waits for a health probe: 12 seconds. The stages sum to 314 seconds.">
+    </figure>
+
+    <p>Postgres and Canton start in 42 seconds. The Splice apps use the other 272 seconds, and their longest stage is a decode of Daml packages. The apps read 2,662 packages from the files of the release, and only 104 of those are distinct. Alone, that decode took 37 seconds. When the code decoded each package one time, it took 11 seconds, with the same result. The Splice maintainers know the cause: <a href="https://github.com/canton-network/splice/issues/8565">an open issue</a> names it.</p>
+
+    <p>LocalNet's own settings remove little of that time. One start runs five Splice apps, 158 automation triggers and 64 uploads of packages. A trigger is a background task of an app. With two validators and no web UI, LocalNet was healthy in 130 seconds and not 153. The stages that start the Splice apps and create the network took the same time.</p>
+
+    <p>Two more waits come from timers, not from work. LocalNet reports ready before a wallet can pay. A validator needs <strong>traffic</strong>, its right to send transactions. A trigger buys that traffic every 30 seconds, and its first run comes before the validator's wallet exists. In 12 starts, the first transfer passed 29 to 41 seconds after ready. In 5 of 8 cold starts, an app also waited 10 seconds to close a database connection, two times in sequence. Those starts spent 29 seconds more in the stage that starts the Splice apps.</p>
+
+    <h2>A saved ledger removes more than half of the wait</h2>
+
+    <p>Four of the nine stages create the network: the synchronizer, the packages, the network rules and the validators. A cold start does that work again each time. You can do that work one time and keep the result. We stopped a new LocalNet after its validators bought traffic, and we copied its Docker volumes. That copy is a <strong>saved ledger</strong>. A start from it does not create the network again, and the validators already have traffic. The figure shows both starts on one boat.dev machine.</p>
+
+    <figure>
+      <img src="figures/saved-ledger.svg" width="1200" height="410" alt="Horizontal bars of the seconds from the start of LocalNet, the median of three starts of each kind on one boat.dev machine with 4 shared vCPUs. A cold start: ready after 213 seconds, and the first transfer passed after 251 seconds. A start from a saved ledger: ready after 93 seconds, and the first transfer passed after 104 seconds.">
+    </figure>
+
+    <p>The saved ledger was 438 MB. LocalNet also started from it with the machine's clock 33 days ahead, and the transfers passed. We used it only with the release that made it.</p>
+
+    <p>The survey asks for a snapshot and a fast reset. A saved ledger is a snapshot that works today, and a start from it is a reset. That reset still takes more than 90 seconds. Its longest stage is the decode of packages, at 40% of the start.</p>
+
+    <p>One more setting removes the wait between ready and the first transfer of a cold start. Splice has <a href="https://github.com/canton-network/splice/blob/release-line-0.10.3/apps/common/src/main/scala/org/lfdecentralizedtrust/splice/config/AutomationConfig.scala">a setting for the interval of the traffic trigger</a>, and LocalNet does not use it. With an interval of 1 second, the first transfer passed 4 seconds after ready.</p>
+
+    <h2>LocalNet's heap limits are seven times its data</h2>
+
+    <p>The <a href="https://docs.canton.network/appdev/faq">documentation</a> specifies 8 GB of memory for LocalNet. An idle LocalNet held 5.1 GiB of memory and as much as 1.9 GiB of swap. The seven web UIs and nginx held 32 MiB of it. The two Java processes and Postgres held the rest.</p>
+
+    <p>A Java process stores its data in a <strong>heap</strong>, and the heap has a limit. The process lets unused data accumulate below that limit. Thus the memory that it holds shows the limit and not the quantity of data. Watch the green block.</p>
+
+    <figure>
+      <img src="figures/memory-follows-the-limit.svg" width="1200" height="600" alt="Two cases on one memory scale from 0 to 12 GiB. Case 1: with the limits LocalNet ships, a 4 GiB container limit, the idle Canton container holds 2.6 GiB, and 0.5 GiB of that is live data after a forced full collection. Case 2: with the limits removed on a 125 GiB machine, the same idle container holds 10.5 GiB, far past the old limit, and its live data is 0.4 GiB. Verdict: memory held follows the limit, not the data.">
+    </figure>
+
+    <p>LocalNet's two Java processes have heap limits of 5 GiB in total. At idle, their heaps contained 0.74 GiB of data. With 200 more wallet users, the data increased by 0.1 GiB.</p>
+
+    <h2>Other settings that exist today remove part of the cost</h2>
+
+    <p>Like the saved ledger, none of these settings needs a new release. They are not the defaults, and an agent usually runs the defaults. The first two concern the wait, and the last three concern memory.</p>
+
+    <ul>
+      <li><strong>A stopped machine that keeps its memory.</strong> You can stop a boat.dev machine and resume it, and you do not pay machine time for a stopped machine. The service <a href="https://docs.boat.dev/snapshots/whats-saved">usually keeps the memory for 10 minutes after a stop</a>. In that interval, LocalNet answered a request 4 seconds after boat.dev resumed the machine. After a longer stop, LocalNet started again from its disk in approximately 2 minutes, with its ledger.</li>
+      <li><strong>A faster sandbox.</strong> Keep Canton's compiled startup script and a class archive in the machine image. The three-participant sandbox was then ready in 12.8 seconds and not 19.1.</li>
+      <li><strong>Lower heap limits for LocalNet.</strong> With half the limits, LocalNet's peak memory decreased from 7.4 GiB to 5.6 GiB, and its swap from 1.8 GiB to 0.2 GiB. All 160 transfers of our test passed with each set of limits. LocalNet also held 200 more wallet users with the lower limits.</li>
+      <li><strong>A smaller LocalNet.</strong> Start only the validators that the test uses, and start no web UI. With the lower limits too, the peak memory was 5.2 GiB and not 7.5 GiB. LocalNet was then healthy in 158 to 180 seconds, and in 163 to 228 seconds as shipped.</li>
+      <li><strong>A sandbox heap that fits the test.</strong> With a heap limit of 256 MiB, the three-participant sandbox held 1.2 GiB and not 1.7 GiB. That limit fits a small test of your own contracts. A Canton Coin test needed 512 MiB for 2,000 holdings of Canton Coin, and approximately 52 MiB more for each 1,000 holdings. When the heap became full, the JVM stopped, or a transaction timed out and the error did not name memory.
+        <details>
+          <summary>The smaller heap limit needs a second flag</summary>
+          <p>In a container with less than 1,792 MiB of memory, the JVM selects a different garbage collector. A sandbox with a 256 MiB heap then rejects commands with the error <code>HEAP_MEMORY_OVER_LIMIT</code>. The flag <code>-XX:+UseG1GC</code> prevents the error.</p>
+          <figure>
+            <img src="figures/the-collector-trap.svg" width="1200" height="660" alt="Three cases with one 256 MiB heap and 217 MiB of live data. Case 1: in a 2 GiB container the JVM picks the G1 collector. The old generation can grow to the whole heap, the live data fits, Canton's heap guard passes, and Alice's command is accepted. Case 2: in a 1.5 GiB container the JVM picks the Serial collector, which gives the old generation a fixed 171 MiB. The old generation is full after every collection, the guard trips, and the command is rejected with HTTP 409 HEAP_MEMORY_OVER_LIMIT. Case 3: the same 1.5 GiB container with -XX:+UseG1GC. The fixed split is gone and the command is accepted.">
+          </figure>
+        </details>
+      </li>
+    </ul>
+
+    <h2>Start the smallest network that contains your test</h2>
+
+    <p>The table gives that network. For most apps, it is LocalNet. Start it from a saved ledger, with only the validators that the test uses. Between tests, stop its machine with a provider that keeps the memory.</p>
+
+    <p>An agent can test after each change, so it pays for the network many times a day. The price is already reasonable: one cold start of LocalNet costs less than a cent. The time is the cost to decrease, for the developers who use the network and for the people who build it.</p>
+
+    <p class="rule">A shorter start time lets an agent run more tests without a person.</p>
+
+    <p class="footnote">How we measured. We ran Canton 3.7.4 and Splice LocalNet 0.10.3 on boat.dev machines with 4 shared vCPUs and 8 GB. The memory figure also uses a machine with 125 GiB. The machines were not equally fast, so each comparison uses one machine. The start times do not include downloads. The LocalNet test moves Canton Coin between the wallets of two validators and checks both balances. The scripts and all results are in <a href="https://github.com/crisog/daml/tree/main/bench/canton-footprint">bench/canton-footprint</a>.</p>
+
+    <details class="appendix">
+      <summary>Notes for the maintainers of Canton and Splice</summary>
+      <p>We do not maintain Canton or Splice. We measured a test network on a developer's machine, and we do not know all the constraints of the two projects. These notes give ten results and the change that each result suggests. Some of these changes can be wrong for reasons that we do not see. No note concerns the protocol or a production node. The first four concern the start of LocalNet.</p>
+      <ol>
+        <li><strong>A start from a saved ledger does not create the network again.</strong> It was ready in 93 seconds, and a cold start in 213 seconds. LocalNet can offer one command that saves its ledger and one that restores it. A release can also include a saved ledger.</li>
+        <li><strong>LocalNet reports ready before a wallet can pay.</strong> The first transfer passed 29 to 41 seconds after ready. LocalNet can set the 1-second interval for the traffic trigger. An agent's first transfer then passes with no retry.</li>
+        <li><strong>The Splice apps decode each package many times.</strong> A decoder that read each package one time removed two thirds of that stage in our test. That stage was 40% of a start from a saved ledger. The maintainers propose to replace this decoder, which is a larger change. The small change does not depend on it.</li>
+        <li><strong>Some cold starts wait 10 seconds, two times, to close a database connection.</strong> We saw that wait in 5 of 8 cold starts. The 3 cold starts with no such wait show that a start does not need it. Splice's test suite <a href="https://github.com/canton-network/splice/pull/7700">already ignores the log line</a> of that wait.</li>
+        <li><strong>LocalNet starts all of its parts by default.</strong> It starts three validators, seven web UIs and all of the automation of each Splice app. The default can be the parts that most tests use, and a developer adds the others. A description of each part lets an agent do the same. We measured the validators and the web UIs only: our transfer test passed with two validators and no web UI.</li>
+        <li><strong>LocalNet's default heap limits are seven times its data.</strong> With half the limits, LocalNet started, held 200 more wallet users, and passed our transfer test. With lower defaults, an agent gets the lower memory with no configuration.</li>
+        <li><strong>A new sandbox container compiles Canton's startup script again.</strong> The <code>sandbox</code> command accepts no other startup script, so the script never changes. The release build can include the compiled script, and a Docker image can include the class archive. A new container then starts as fast as a container that kept both.</li>
+        <li><strong>The sandbox does not keep its ledger.</strong> An agent must create its parties and contracts again at each start. A Canton network with file storage kept its contracts after 8 of 8 kills in our test. The <code>sandbox</code> command cannot use that storage, because it accepts no other startup script.</li>
+        <li><strong>The documentation does not present the three-participant sandbox as a test network.</strong> It uses the <code>--multi-sync</code> flag only as a step in <a href="https://docs.canton.network/appdev/modules/m4-multi-synchronizer-tutorial">one tutorial</a>. An agent usually starts the network that the documentation recommends.</li>
+        <li><strong>A developer must copy the source of Splice's test code for Canton Coin.</strong> A compiled Daml Script package works only with the SDK that compiled it. The Splice repository lists that as a limit to remove. With a static clock on the sandbox, 8 of Splice's 11 transfer tests passed with no change.</li>
+      </ol>
+    </details>
+  </article>
+
+  <aside class="notes">
+    <h2>Before publishing</h2>
+    <ul>
+      <li>The title is a working title.</li>
+      <li>The grant requires a disclosure of sponsorships and commercial relationships. The draft does not contain that statement. The post names boat.dev as the machine for every benchmark and for the prices, and the runs used its free trial.</li>
+      <li>The link to <code>bench/canton-footprint</code> resolves since November 26, 2026 (pull request 12 of the repository). This draft is not in the repository.</li>
+      <li>The method note is shorter. The Java version and the definitions of the three clocks (healthy, ready, first transfer) are out of the post. They are in <code>results/boat/conditions.txt</code>.</li>
+      <li>New since Version 25: the opening and the closing say that most developers use AI, and that an agent needs a test network at a reasonable price and time. The post tells that we read the DevRel survey while we ran the benchmarks, in the section on the start time, and the section on the saved ledger refers to it. The requests to maintainers are out of the main text. They are a collapsed section at the end, "Notes for the maintainers of Canton and Splice". Each note now starts with what we saw, and the possible change follows. The saved ledger has its own section and a figure, after the section on the wait. The other settings are a list of five. The main text is approximately 2,150 words, and the notes for maintainers add approximately 570. The version before this change is Version 25 in the history of the page.</li>
+      <li>The cost of a machine that stays on: boat.dev at $0.036 for each hour, and E2B at $0.3312 for each hour for 4 vCPU and 8 GiB. That agents on one LocalNet can change each other's results is our inference from the shared ledger and wallets. We did not run two agents on one LocalNet. The E2B rate comes from its own price page ($0.000014 for each vCPU-second and $0.0000045 for each GiB-second, read on November 26, 2026). boat.dev's price page compares twelve more providers, from $0.233 to $0.682 for each hour. The post names E2B only: we checked its page, and some of the others charge only for the CPU that is in use.</li>
+      <li>The opening says that most developers use AI, and it gives no source, by choice. The sentence about the developers on Canton is our expectation. The DevRel survey has no number for the use of AI in development.</li>
+      <li>The survey: the post quotes one sentence of the Canton Foundation's DevRel survey for Q3 2026 and links it. The survey is a public Google Doc that disallows copy, so the sentence comes from a screenshot of November 25, 2026. Compare it with the doc before publishing. The post says that the Foundation published the survey while we ran the benchmarks. Check the survey's date before publishing. The survey's table of approved proposals has no row for a lighter LocalNet, and the post does not say so.</li>
+      <li>The saved ledger: all numbers come from one boat.dev machine in one hour. The three starts from the ledger with traffic (104 seconds to the first transfer) ran after the three cold starts (251 seconds), not in turns with them. In turns, a ledger that we saved before the traffic purchase gave 127 seconds against 251. The 33 days come from a test that moved the machine's clock forward. No ledger was 33 days old, and no old ledger ran for hours.</li>
+      <li>The 10-second waits: the log line is in 5 of 5 slow cold starts and in 0 of 3 fast ones. That the waits cause the longer stage is inferred from the times. The code is in Canton. The trackers of Splice, Canton and Daml have no issue for these waits, for the traffic gap or for a saved LocalNet (searched on November 26, 2026).</li>
+      <li>Tested for the start time and out of the post: a connection pool of 8 for each node (the Postgres container peaked at 0.8 GiB and not 1.4 GiB in two of three pairs, and the start time did not change), a start of the Splice apps together with Canton (no steady gain), Postgres with no wait for a commit (Canton's sequencer does not start), and Postgres with fsync off (a few seconds).</li>
+      <li>Out of the post, still in the repository: the HTTP service for the sandbox, the figure of the four Canton Coin tests, the Canton network with file storage as a setting (it stays as the proof for note 8), the request about the health probe (it saves 5 seconds), the fork of a machine, and the detail of the three static-clock tests that fail.</li>
+      <li>The table has cells that we did not run. "No" for a clock on LocalNet comes from its configuration: it has no clock setting. "Yes" for rounds and rewards on LocalNet comes from a wallet balance that increased between two reads with no transfer. Splice's Daml tests also cover rounds and rewards under <code>dpm test</code>; we did not run those, and the table does not count them.</li>
+      <li>Not tested: a round advance on the sandbox, a token that is not Canton Coin, a LocalNet with more triggers paused, a static clock on the three-participant sandbox, and whether the sandbox gives memory back when its history is pruned.</li>
+      <li>The setting "A smaller LocalNet" combines three LocalNet settings: the lower limits, two validators and no web UI. We ran the three together against LocalNet as shipped, six times each on one machine. All transfers passed. The median peak memory was 5.2 GiB against 7.5 GiB, and the median start was 171 seconds against 207. That machine was not steady: one start stage took 27 seconds in some runs and 50 seconds in others, with each set of limits. In a run of the four cases, the smaller LocalNet was faster with the shipped limits (157 seconds against 212) and with the lower limits (176 against 203).</li>
+      <li>Our own machine is out of the post. One experiment still needs a large machine: LocalNet without limits, in the memory figure, ran on a machine with 125 GiB. We repeated every other result on boat.dev, the collector example included.</li>
+      <li>boat.dev machines of one size were not equally fast. LocalNet as shipped was healthy in 329 seconds on the machine of the table and in 153 seconds on the machine of the Canton Coin comparison (45 seconds against 161). Each comparison in the post uses one machine.</li>
+      <li>The sandbox test for Canton Coin uses a test registry: one party holds the DSO role, and nothing advances the rounds. The table says so in the row for rounds and rewards.</li>
+      <li>Grant dates: public by November 30, 2026, and on X by December 4, 2026.</li>
+    </ul>
+  </aside>
+</div>

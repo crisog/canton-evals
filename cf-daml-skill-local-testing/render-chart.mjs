@@ -13,7 +13,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_TSV = resolve(HERE, "results/pilot-ab-3harness.tsv");
 const DEFAULT_SVG = resolve(HERE, "results/eval-quadrants.svg");
 
-// Palette matched to bench/canton-footprint/post/figure-kit.mjs
+// Palette matched to ../canton-footprint/post/figure-kit.mjs
 const COLOR = {
   page: "#0E1A1C",
   panel: "#122124",
